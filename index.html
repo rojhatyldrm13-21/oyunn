@@ -2,309 +2,194 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>YEKDA vs. HAS SİMİT ÇAY EVİ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>YEKDA'NIN MACERASI</title>
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
-    body {
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    html, body {
       margin: 0;
       padding: 0;
-      background: #090d16;
-      color: #fff;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      height: 100dvh;
-      overflow: hidden;
-    }
-
-    /* Üst Bilgi ve Can Barları */
-    .top-hud {
       width: 100%;
-      max-width: 500px;
-      padding: 10px 14px 6px;
-      background: rgba(15, 23, 42, 0.9);
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-      z-index: 5;
-    }
-    .title {
-      text-align: center;
-      font-size: 16px;
-      font-weight: 900;
-      color: #fbbf24;
-      letter-spacing: 1px;
-      margin-bottom: 6px;
-    }
-    .bars {
-      display: flex;
-      gap: 12px;
-      justify-content: space-between;
-    }
-    .bar-box { flex: 1; }
-    .bar-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: bold;
-      margin-bottom: 3px;
-    }
-    .hp-track {
-      width: 100%;
-      height: 14px;
-      background: #1e293b;
-      border-radius: 7px;
-      overflow: hidden;
-      border: 1.5px solid #fff;
-    }
-    .hp-fill {
       height: 100%;
-      transition: width 0.2s ease-out;
-    }
-    #p1-hp-bar { background: linear-gradient(90deg, #10b981, #34d399); width: 100%; }
-    #p2-hp-bar { background: linear-gradient(90deg, #ef4444, #f87171); width: 100%; }
-
-    /* Oyun Canvas Alanı */
-    #arena-wrap {
-      position: relative;
-      width: 100%;
-      max-width: 500px;
-      flex: 1;
       overflow: hidden;
+      background: #5c94fc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     canvas {
       display: block;
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100vh;
     }
-    .hint-text {
-      position: absolute;
-      bottom: 8px;
-      width: 100%;
-      text-align: center;
-      font-size: 11px;
-      color: rgba(255,255,255,0.5);
-      pointer-events: none;
-    }
-
-    /* Alt Saldırı Butonları */
-    .controls {
-      width: 100%;
-      max-width: 500px;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      padding: 10px 12px 14px;
-      background: rgba(15, 23, 42, 0.95);
-      border-top: 1px solid rgba(255,255,255,0.1);
-      z-index: 5;
-    }
-    .btn {
-      background: linear-gradient(180deg, #334155, #1e293b);
-      border: 1.5px solid #64748b;
-      color: #fff;
-      padding: 11px 6px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
+    #ui-layer {
+      position: fixed;
+      top: env(safe-area-inset-top, 16px);
+      left: 16px;
+      right: 16px;
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
+      pointer-events: none;
+      z-index: 10;
     }
-    .btn:active {
-      transform: scale(0.95);
-      border-color: #fbbf24;
-      background: #475569;
-    }
-    .btn-ulti {
-      grid-column: span 2;
-      background: linear-gradient(45deg, #dc2626, #d97706);
-      border-color: #fde047;
+    .badge {
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-weight: 800;
       font-size: 14px;
-      padding: 12px;
+      border: 2px solid #fbbf24;
     }
-
-    /* Bitiş / Zafer / Kaybetme Ekranı */
-    #end-modal {
+    #modal {
       display: none;
-      position: absolute;
+      position: fixed;
       inset: 0;
-      background: rgba(9, 13, 22, 0.9);
-      backdrop-filter: blur(6px);
+      background: rgba(0, 0, 0, 0.85);
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
+      color: #fff;
       padding: 24px;
-      z-index: 20;
+      z-index: 30;
     }
-    #end-modal h2 { font-size: 26px; color: #fbbf24; margin: 10px 0; }
-    #end-modal p { font-size: 15px; color: #e2e8f0; line-height: 1.5; margin-bottom: 20px; }
-    .restart-btn {
-      background: linear-gradient(45deg, #10b981, #059669);
+    #modal h1 { font-size: 28px; color: #fbbf24; margin: 10px 0; }
+    #modal p { font-size: 16px; line-height: 1.5; max-width: 340px; margin-bottom: 24px; color: #e2e8f0; }
+    .play-btn {
+      background: #22c55e;
       color: #fff;
       border: none;
-      padding: 14px 28px;
-      border-radius: 12px;
-      font-size: 16px;
-      font-weight: bold;
+      padding: 16px 36px;
+      font-size: 18px;
+      font-weight: 900;
+      border-radius: 16px;
+      box-shadow: 0 6px 0 #15803d;
       cursor: pointer;
     }
+    .play-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #15803d; }
   </style>
 </head>
 <body>
 
-  <div class="top-hud">
-    <div class="title">🥊 YEKDA vs. HAS SİMİT ÇAY EVİ</div>
-    <div class="bars">
-      <div class="bar-box">
-        <div class="bar-label"><span style="color:#34d399;">YEKDA</span><span id="p1-hp-txt">100%</span></div>
-        <div class="hp-track"><div id="p1-hp-bar" class="hp-fill"></div></div>
-      </div>
-      <div class="bar-box">
-        <div class="bar-label"><span style="color:#f87171;">HAS SİMİT</span><span id="p2-hp-txt">100%</span></div>
-        <div class="hp-track"><div id="p2-hp-bar" class="hp-fill"></div></div>
-      </div>
-    </div>
+  <div id="ui-layer">
+    <div class="badge" id="dist-badge">🏁 HEDEF: 100m</div>
+    <div class="badge" id="score-badge">🫖 ÇAY: 0</div>
   </div>
 
-  <div id="arena-wrap">
-    <canvas id="gameCanvas"></canvas>
-    <div class="hint-text">👆 Yekda'yı hareket ettirmek için parmağını ekranda kaydır!</div>
+  <canvas id="game"></canvas>
 
-    <div id="end-modal">
-      <div id="end-emoji" style="font-size:54px;">🏆🚀</div>
-      <h2 id="end-title">K.O. - KAZANAN: YEKDA!</h2>
-      <p id="end-desc">Has Simit Çay Evi rokete bağlanıp uzaya fırlatıldı! Artık Mars'ta kaçak çay demlerler.</p>
-      <button class="restart-btn" onclick="resetGame()">Tekrar Oyna 🔄</button>
-    </div>
-  </div>
-
-  <div class="controls">
-    <button class="btn" onclick="fireWeapon('🫖', 10, 9, 'Sıcak Çay!')">🫖 Çay Fırlat</button>
-    <button class="btn" onclick="fireWeapon('🥯', 15, 7.5, 'Bayat Simit!')">🥯 Simit At</button>
-    <button class="btn" onclick="fireWeapon('💬', 13, 8.5, 'Boş Muhabbet!')">💬 Boş Muhabbet</button>
-    <button class="btn" onclick="fireWeapon('🧾', 18, 10, 'Hesap Şoku!')">🧾 Hesap Fırlat</button>
-    <button class="btn btn-ulti" onclick="fireUlti()">🔥 ULTİ: SÜPER TOST YAĞMURU</button>
+  <div id="modal">
+    <div id="m-icon" style="font-size: 64px;">🚀🏆</div>
+    <h1 id="m-title">HAS SİMİT UZAYA UÇTU!</h1>
+    <p id="m-desc">Yekda tüm engelleri aştı ve Has Simit Çay Evi'ni rokete bağlayıp Mars'a yolladı!</p>
+    <button class="play-btn" onclick="restartGame()">TEKRAR OYNA 🔄</button>
   </div>
 
   <script>
-    const canvas = document.getElementById("gameCanvas");
+    const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
 
-    // Görselleri Yükle
-    const imgYekda = new Image();
-    imgYekda.src = "yekda.jpg";
-    const imgSimit = new Image();
-    imgSimit.src = "hassimit.jpg";
+    // Fotoğrafları yükle
+    const yekdaImg = new Image();
+    yekdaImg.src = "yekda.jpg";
+    const simitImg = new Image();
+    simitImg.src = "hassimit.jpg";
 
-    let W, H;
-    function resize() {
-      const wrap = document.getElementById("arena-wrap");
-      W = canvas.width = wrap.clientWidth;
-      H = canvas.height = wrap.clientHeight;
+    let W = 0, H = 0, groundY = 0;
+
+    function resizeCanvas() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      groundY = H - 90;
     }
-    window.addEventListener("resize", resize);
-    resize();
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
 
-    // Oyun Değişkenleri
-    let p1 = { x: 65, y: H / 2, r: 36, hp: 100 };
-    let p2 = { x: W - 65, y: H / 2, r: 38, hp: 100, vy: 2.6, rocketMode: false, rocketY: 0 };
-    let playerShots = [];
-    let enemyShots = [];
+    // Oyun Durumu
+    let state = "PLAY"; // PLAY, BOSS, ROCKET, END
+    let distance = 0;
+    const goalDistance = 100;
+    let teaScore = 0;
+    let speed = 5.5;
+    let frame = 0;
+
+    // Oyuncu (Yekda)
+    const player = {
+      x: 70,
+      y: 0,
+      r: 28,
+      vy: 0,
+      gravity: 0.72,
+      jumpPower: -14.5,
+      jumps: 0,
+      maxJumps: 2
+    };
+    player.y = groundY - player.r;
+
+    // Boss (Has Simit)
+    const boss = {
+      x: 0,
+      y: 0,
+      r: 38,
+      rocketY: 0,
+      active: false
+    };
+
+    let obstacles = [];
+    let coins = [];
+    let clouds = [
+      { x: 60, y: 90, s: 1 },
+      { x: 240, y: 140, s: 0.8 },
+      { x: 420, y: 75, s: 1.2 }
+    ];
     let particles = [];
-    let floatTexts = [];
-    let stars = Array.from({ length: 35 }, () => ({ x: Math.random() * 500, y: Math.random() * 800, s: Math.random() * 2 + 1 }));
-    let shakeTime = 0;
-    let gameOver = false;
-    let enemyShootTimer = 0;
-    let ultiCooldown = false;
 
-    // Dokunmatik ve Fare Kontrolü (Yekda'yı hareket ettir)
-    function movePlayer(clientY) {
-      if (gameOver) return;
-      const rect = canvas.getBoundingClientRect();
-      const targetY = clientY - rect.top;
-      p1.y = Math.max(p1.r + 10, Math.min(H - p1.r - 10, targetY));
+    // iPhone & Bilgisayar Dokunma Kontrolü
+    function handleJump(e) {
+      if (e && e.target && e.target.tagName === "BUTTON") return;
+      if (state === "PLAY" || state === "BOSS") {
+        if (player.jumps < player.maxJumps) {
+          player.vy = player.jumpPower;
+          player.jumps++;
+          spawnDust(player.x, player.y + player.r);
+        }
+      }
     }
 
-    canvas.addEventListener("touchmove", (e) => {
-      e.preventDefault();
-      movePlayer(e.touches[0].clientY);
-    }, { passive: false });
-
-    canvas.addEventListener("touchstart", (e) => {
-      movePlayer(e.touches[0].clientY);
-    }, { passive: false });
-
-    canvas.addEventListener("mousemove", (e) => {
-      if (e.buttons === 1) movePlayer(e.clientY);
+    window.addEventListener("touchstart", handleJump, { passive: true });
+    window.addEventListener("mousedown", handleJump);
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.code === "ArrowUp") handleJump();
     });
 
-    // Silah Ateşleme
-    function fireWeapon(emoji, dmg, speed, label) {
-      if (gameOver || p2.rocketMode) return;
-      playerShots.push({
-        x: p1.x + p1.r,
-        y: p1.y,
-        vx: speed,
-        vy: (Math.random() - 0.5) * 1.2,
-        emoji: emoji,
-        dmg: dmg,
-        label: label,
-        rot: 0
-      });
-    }
-
-    function fireUlti() {
-      if (gameOver || p2.rocketMode || ultiCooldown) return;
-      ultiCooldown = true;
-      const emojis = ["🥪", "🫖", "🥯", "🔥", "💥"];
-      for (let i = -2; i <= 2; i++) {
-        playerShots.push({
-          x: p1.x + p1.r,
-          y: p1.y + i * 18,
-          vx: 10,
-          vy: i * 1.1,
-          emoji: emojis[Math.abs(i) % emojis.length],
-          dmg: 8,
-          label: "TOST BASKINI!",
-          rot: 0
-        });
-      }
-      setTimeout(() => { ultiCooldown = false; }, 1800);
-    }
-
-    // Patlama Parçacıkları
-    function spawnParticles(x, y, color) {
-      for (let i = 0; i < 14; i++) {
+    function spawnDust(x, y) {
+      for (let i = 0; i < 8; i++) {
         particles.push({
           x: x,
           y: y,
-          vx: (Math.random() - 0.5) * 8,
-          vy: (Math.random() - 0.5) * 8,
-          life: 25,
-          color: color
+          vx: (Math.random() - 0.5) * 5,
+          vy: -Math.random() * 3,
+          life: 20,
+          color: "#ffffff"
         });
       }
     }
 
-    function spawnFloatText(x, y, text, color) {
-      floatTexts.push({ x, y, text, color, life: 40 });
+    function spawnFire(x, y) {
+      for (let i = 0; i < 5; i++) {
+        particles.push({
+          x: x + (Math.random() - 0.5) * 16,
+          y: y,
+          vx: (Math.random() - 0.5) * 3,
+          vy: Math.random() * 5 + 2,
+          life: 25,
+          color: Math.random() > 0.5 ? "#f97316" : "#fde047"
+        });
+      }
     }
 
-    function updateHpBars() {
-      document.getElementById("p1-hp-bar").style.width = p1.hp + "%";
-      document.getElementById("p1-hp-txt").textContent = p1.hp + "%";
-      document.getElementById("p2-hp-bar").style.width = p2.hp + "%";
-      document.getElementById("p2-hp-txt").textContent = p2.hp + "%";
-    }
-
-    // Yuvarlak Avatar Çizimi
-    function drawAvatar(img, x, y, r, borderColor, fallbackText) {
+    function drawCirclePhoto(img, x, y, r, border, fallback) {
       ctx.save();
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -317,181 +202,193 @@
         ctx.drawImage(img, x - r, y - r, r * 2, r * 2);
       } else {
         ctx.fillStyle = "#fff";
-        ctx.font = "bold 14px sans-serif";
+        ctx.font = "bold 12px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(fallbackText, x, y + 5);
+        ctx.fillText(fallback, x, y + 4);
       }
       ctx.restore();
 
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.lineWidth = 4;
-      ctx.strokeStyle = borderColor;
+      ctx.strokeStyle = border;
       ctx.stroke();
     }
 
-    // Ana Oyun Döngüsü
-    function loop() {
-      ctx.save();
-      if (shakeTime > 0) {
-        ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
-        shakeTime--;
-      }
+    function drawCloud(x, y, scale) {
+      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.beginPath();
+      ctx.arc(x, y, 22 * scale, 0, Math.PI * 2);
+      ctx.arc(x + 20 * scale, y - 8 * scale, 26 * scale, 0, Math.PI * 2);
+      ctx.arc(x + 42 * scale, y, 20 * scale, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-      // Arka Plan
-      ctx.fillStyle = "#090d16";
+    function showModal(icon, title, desc, btnText) {
+      document.getElementById("m-icon").textContent = icon;
+      document.getElementById("m-title").textContent = title;
+      document.getElementById("m-desc").textContent = desc;
+      document.querySelector(".play-btn").textContent = btnText;
+      document.getElementById("modal").style.display = "flex";
+    }
+
+    function restartGame() {
+      state = "PLAY";
+      distance = 0;
+      teaScore = 0;
+      speed = 5.5;
+      frame = 0;
+      player.y = groundY - player.r;
+      player.vy = 0;
+      player.jumps = 0;
+      obstacles = [];
+      coins = [];
+      boss.active = false;
+      boss.rocketY = 0;
+      document.getElementById("modal").style.display = "none";
+    }
+
+    function update() {
+      frame++;
+
+      // Gökyüzü
+      ctx.fillStyle = "#5c94fc";
       ctx.fillRect(0, 0, W, H);
 
-      // Yıldızlar
-ctx.fillStyle = "rgba(255,255,255,0.4)";
-stars.forEach(s => {
-s.x -= s.s * 0.5;
-if (s.x < 0) s.x = W;
-ctx.fillRect(s.x, s.y % H, s.s, s.s);
-});
-p2.x = W - 65;
-// Has Simit Hareketi & Karşı Saldırı
-if (!gameOver && !p2.rocketMode) {
-p2.y += p2.vy;
-if (p2.y < p2.r + 15 || p2.y > H - p2.r - 15) {
-p2.vy *= -1;
+      // Bulutlar
+      clouds.forEach(c => {
+        if (state === "PLAY" || state === "BOSS") c.x -= 1.2 * c.s;
+        if (c.x < -80) c.x = W + 60;
+        drawCloud(c.x, c.y, c.s);
+      });
+
+      // Zemin (Mario Çimeni & Toprağı)
+      ctx.fillStyle = "#c84c0c";
+      ctx.fillRect(0, groundY, W, H - groundY);
+      ctx.fillStyle = "#22c55e";
+      ctx.fillRect(0, groundY, W, 16);
+
+      // Çimen desenleri
+      ctx.fillStyle = "#15803d";
+      for (let gx = -(frame * speed) % 40; gx < W; gx += 40) {
+        ctx.fillRect(gx, groundY + 4, 20, 6);
+      }
+
+      // Fizik (Yekda Zıplama)
+      player.vy += player.gravity;
+      player.y += player.vy;
+      if (player.y >= groundY - player.r) {
+        player.y = groundY - player.r;
+        player.vy = 0;
+        player.jumps = 0;
+      }
+
+      // Mesafe İlerlemesi
+      if (state === "PLAY") {
+        if (frame % 10 === 0) {
+          distance++;
+          const rem = Math.max(0, goalDistance - distance);
+          document.getElementById("dist-badge").textContent = `🏁 HEDEF: ${rem}m`;
+          if (distance >= goalDistance) {
+            state = "BOSS";
+            boss.active = true;
+            boss.x = W + 60;
+            boss.y = groundY - boss.r;
+          }
+        }
+
+        // Engel Üretimi
+        if (frame % 85 === 0 && distance < goalDistance - 8) {
+          const types = ["🥯", "♨️", "🧾"];
+          const pick = types[Math.floor(Math.random() * types.length)];
+          obstacles.push({ x: W + 30, y: groundY - 22, emoji: pick });
+        }
+
+        // Toplanacak Çaylar (Mario Altını gibi)
+        if (frame % 55 === 0) {
+          coins.push({ x: W + 30, y: groundY - 95 - Math.random() * 60 });
+        }
+      }
+
+      // Çayları Çiz ve Topla
+      ctx.font = "28px sans-serif";
+      ctx.textAlign = "center";
+      for (let i = coins.length - 1; i >= 0; i--) {
+        let c = coins[i];
+        if (state === "PLAY" || state === "BOSS") c.x -= speed;
+        ctx.fillText("🫖", c.x, c.y + 10);
+
+        if (Math.hypot(player.x - c.x, player.y - c.y) < player.r + 18) {
+          teaScore++;
+          document.getElementById("score-badge").textContent = `🫖 ÇAY: ${teaScore}`;
+          spawnDust(c.x, c.y);
+          coins.splice(i, 1);
+          continue;
+        }
+        if (c.x < -40) coins.splice(i, 1);
+      }
+
+      // Engelleri Çiz ve Çarpışma Kontrolü
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        let obs = obstacles[i];
+        if (state === "PLAY" || state === "BOSS") obs.x -= speed;
+        ctx.fillText(obs.emoji, obs.x, obs.y + 10);
+
+        if (state === "PLAY" && Math.hypot(player.x - obs.x, player.y - obs.y) < player.r + 12) {
+          state = "END";
+          showModal("🥯😵", "BAYAT SİMİTE TAKILDIN!", "Has Simit Çay Evi'ne ulaşamadan engellere takıldın. Hadi bir daha dene!", "TEKRAR DENE 🔄");
+        }
+        if (obs.x < -40) obstacles.splice(i, 1);
+      }
+
+      // Yolun Sonu: Has Simit Çay Evi Boss'u
+      if (boss.active) {
+        if (state === "BOSS") {
+          if (boss.x > W - 95) {
+            boss.x -= 3.5;
+          } else {
+// Yerinde zıplayarak bekliyor
+boss.y = (groundY - boss.r) - Math.abs(Math.sin(frame * 0.08)) * 35;
 }
-// Rastgele yön değiştirme (kaçma hissi)
-if (Math.random() < 0.02) p2.vy *= -1;
-// Rakip ateş etsin
-enemyShootTimer++;
-if (enemyShootTimer > 75) {
-enemyShootTimer = 0;
-const badItems = [
-{ emoji: "🥐", label: "Bayat Poğaça!" },
-{ emoji: "♨️", label: "Kızgın Çaydanlık!" },
-{ emoji: "🧊", label: "Soğuk Çay!" }
-];
-const pick = badItems[Math.floor(Math.random() * badItems.length)];
-const angle = Math.atan2(p1.y - p2.y, p1.x - p2.x);
-enemyShots.push({
-x: p2.x - p2.r,
-y: p2.y,
-vx: Math.cos(angle) * 5.2,
-vy: Math.sin(angle) * 5.2,
-emoji: pick.emoji,
-label: pick.label
-});
+// Yekda Has Simit'e çarpınca roket devreye girer!
+if (Math.hypot(player.x - boss.x, player.y - boss.y) < player.r + boss.r) {
+state = "ROCKET";
+player.vy = -10;
 }
 }
-// Roket Modu (Uzaya Fırlatma)
-if (p2.rocketMode) {
-p2.rocketY -= 7;
-spawnParticles(p2.x, p2.y + p2.rocketY + 45, "#f97316");
+if (state === "ROCKET") {
+boss.rocketY -= 8.5;
+spawnFire(boss.x, boss.y + boss.rocketY + boss.r);
 ctx.font = "54px sans-serif";
-ctx.textAlign = "center";
-ctx.fillText("🚀", p2.x, p2.y + p2.rocketY + 55);
+ctx.fillText("🚀", boss.x, boss.y + boss.rocketY + boss.r + 25);
+if (boss.y + boss.rocketY < -100) {
+state = "END";
+showModal("🏆🚀", "KAZANDIN YEKDA!", Tam ${teaScore} çay toplayıp Has Simit Çay Evi'ni rokete bağlayarak uzaya fırlattın!, "BİR DAHA FIRLAT 🔄");
 }
-// Karakterleri Çiz
-drawAvatar(imgYekda, p1.x, p1.y, p1.r, "#34d399", "YEKDA");
-drawAvatar(imgSimit, p2.x, p2.y + p2.rocketY, p2.r, "#f87171", "SİMİT");
-// Yekda'nın Mermileri
-ctx.font = "28px sans-serif";
-ctx.textAlign = "center";
-for (let i = playerShots.length - 1; i >= 0; i--) {
-let s = playerShots[i];
-s.x += s.vx;
-s.y += s.vy;
-s.rot += 0.2;
-ctx.save();
-ctx.translate(s.x, s.y);
-ctx.rotate(s.rot);
-ctx.fillText(s.emoji, 0, 10);
-ctx.restore();
-// Çarpışma Kontrolü (Has Simit'e vurdu mu?)
-const dist = Math.hypot(s.x - p2.x, s.y - p2.y);
-if (dist < p2.r + 16 && !p2.rocketMode) {
-p2.hp = Math.max(0, p2.hp - s.dmg);
-updateHpBars();
-shakeTime = 8;
-spawnParticles(s.x, s.y, "#fde047");
-spawnFloatText(p2.x - 20, p2.y - 30, -${s.dmg} ${s.label}, "#fde047");
-playerShots.splice(i, 1);
-if (p2.hp === 0) {
-triggerWin();
 }
-continue;
+drawCirclePhoto(simitImg, boss.x, boss.y + boss.rocketY, boss.r, "#ef4444", "HAS SİMİT");
 }
-if (s.x > W + 40) playerShots.splice(i, 1);
-}
-// Rakibin Mermileri
-for (let i = enemyShots.length - 1; i >= 0; i--) {
-let es = enemyShots[i];
-es.x += es.vx;
-es.y += es.vy;
-ctx.fillText(es.emoji, es.x, es.y + 10);
-const dist = Math.hypot(es.x - p1.x, es.y - p1.y);
-if (dist < p1.r + 14 && !gameOver && !p2.rocketMode) {
-p1.hp = Math.max(0, p1.hp - 12);
-updateHpBars();
-shakeTime = 8;
-spawnParticles(es.x, es.y, "#ef4444");
-spawnFloatText(p1.x + 20, p1.y - 30, -12 ${es.label}, "#f87171");
-enemyShots.splice(i, 1);
-if (p1.hp === 0) {
-triggerLose();
-}
-continue;
-}
-if (es.x < -40) enemyShots.splice(i, 1);
+// Oyuncu (Yekda) Çizimi
+drawCirclePhoto(yekdaImg, player.x, player.y, player.r, "#fde047", "YEKDA");
+// Başlangıç İpucu
+if (state === "PLAY" && distance < 12) {
+ctx.fillStyle = "rgba(0,0,0,0.6)";
+ctx.font = "bold 16px sans-serif";
+ctx.fillText("👆 Zıplamak için ekrana dokun! (Çift zıplama var)", W / 2, H / 2 - 40);
 }
 // Parçacıklar
 for (let i = particles.length - 1; i >= 0; i--) {
-let pt = particles[i];
-pt.x += pt.vx;
-pt.y += pt.vy;
-pt.life--;
-ctx.fillStyle = pt.color;
-ctx.fillRect(pt.x, pt.y, 5, 5);
-if (pt.life <= 0) particles.splice(i, 1);
+let p = particles[i];
+p.x += p.vx;
+p.y += p.vy;
+p.life--;
+ctx.fillStyle = p.color;
+ctx.beginPath();
+ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+ctx.fill();
+if (p.life <= 0) particles.splice(i, 1);
 }
-// Uçan Hasar Yazıları
-for (let i = floatTexts.length - 1; i >= 0; i--) {
-let ft = floatTexts[i];
-ft.y -= 1.2;
-ft.life--;
-ctx.font = "bold 15px sans-serif";
-ctx.fillStyle = ft.color;
-ctx.fillText(ft.text, ft.x, ft.y);
-if (ft.life <= 0) floatTexts.splice(i, 1);
+requestAnimationFrame(update);
 }
-ctx.restore();
-requestAnimationFrame(loop);
-}
-function triggerWin() {
-p2.rocketMode = true;
-enemyShots = [];
-spawnFloatText(p2.x - 30, p2.y, "ELVEDA DÜNYA! 🚀", "#34d399");
-setTimeout(() => {
-gameOver = true;
-document.getElementById("end-emoji").textContent = "🏆🚀";
-document.getElementById("end-title").textContent = "K.O. - KAZANAN: YEKDA!";
-document.getElementById("end-desc").textContent = "Has Simit Çay Evi rokete bağlanıp uzaya fırlatıldı! Artık yörüngede çay demlerler.";
-document.getElementById("end-modal").style.display = "flex";
-}, 2200);
-}
-function triggerLose() {
-gameOver = true;
-document.getElementById("end-emoji").textContent = "🥯😵";
-document.getElementById("end-title").textContent = "BAYAT POĞAÇA ÇARPTI!";
-document.getElementById("end-desc").textContent = "Has Simit Çay Evi bu turu aldı ama rövanşta kesin uzaya yollarız!";
-document.getElementById("end-modal").style.display = "flex";
-}
-function resetGame() {
-p1.hp = 100;
-p2.hp = 100;
-p2.rocketMode = false;
-p2.rocketY = 0;
-p2.y = H / 2;
-playerShots = [];
-enemyShots = [];
-gameOver = false;
-updateHpBars();
-document.getElementById("end-modal").style.display = "none";
-}
-loop();
+update();
+
