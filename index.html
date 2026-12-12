@@ -4,391 +4,147 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>YEKDA'NIN MACERASI</title>
+  <title>YEKDA vs HAS SİMİT</title>
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #5c94fc;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    canvas {
-      display: block;
-      width: 100vw;
-      height: 100vh;
-    }
-    #ui-layer {
-      position: fixed;
-      top: env(safe-area-inset-top, 16px);
-      left: 16px;
-      right: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      pointer-events: none;
-      z-index: 10;
-    }
-    .badge {
-      background: rgba(0, 0, 0, 0.65);
-      color: #fff;
-      padding: 8px 14px;
-      border-radius: 20px;
-      font-weight: 800;
-      font-size: 14px;
-      border: 2px solid #fbbf24;
-    }
-    #modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.85);
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      color: #fff;
-      padding: 24px;
-      z-index: 30;
-    }
-    #modal h1 { font-size: 28px; color: #fbbf24; margin: 10px 0; }
-    #modal p { font-size: 16px; line-height: 1.5; max-width: 340px; margin-bottom: 24px; color: #e2e8f0; }
-    .play-btn {
-      background: #22c55e;
-      color: #fff;
-      border: none;
-      padding: 16px 36px;
-      font-size: 18px;
-      font-weight: 900;
-      border-radius: 16px;
-      box-shadow: 0 6px 0 #15803d;
-      cursor: pointer;
-    }
-    .play-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #15803d; }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #5c94fc; font-family: -apple-system, sans-serif; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    #hud { position: fixed; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; pointer-events: none; z-index: 10; }
+    .badge { background: rgba(0,0,0,0.7); color: #fff; padding: 8px 14px; border-radius: 20px; font-weight: 800; font-size: 14px; border: 2px solid #fbbf24; }
+    #modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #fff; padding: 24px; z-index: 30; }
+    #modal h1 { font-size: 26px; color: #fbbf24; margin: 10px 0; }
+    #modal p { font-size: 16px; max-width: 320px; margin-bottom: 22px; }
+    button { background: #22c55e; color: #fff; border: none; padding: 15px 34px; font-size: 18px; font-weight: 900; border-radius: 14px; cursor: pointer; }
   </style>
 </head>
 <body>
-
-  <div id="ui-layer">
-    <div class="badge" id="dist-badge">🏁 HEDEF: 100m</div>
-    <div class="badge" id="score-badge">🫖 ÇAY: 0</div>
+  <div id="hud">
+    <div class="badge" id="dist">🏁 HEDEF: 100m</div>
+    <div class="badge" id="score">🫖 ÇAY: 0</div>
   </div>
-
-  <canvas id="game"></canvas>
-
+  <canvas id="c"></canvas>
   <div id="modal">
-    <div id="m-icon" style="font-size: 64px;">🚀🏆</div>
-    <h1 id="m-title">HAS SİMİT UZAYA UÇTU!</h1>
-    <p id="m-desc">Yekda tüm engelleri aştı ve Has Simit Çay Evi'ni rokete bağlayıp Mars'a yolladı!</p>
-    <button class="play-btn" onclick="restartGame()">TEKRAR OYNA 🔄</button>
+    <div id="m-ico" style="font-size:60px;">🚀🏆</div>
+    <h1 id="m-tit">KAZANDIN YEKDA!</h1>
+    <p id="m-dsc">Has Simit Çay Evi rokete bağlanıp uzaya fırlatıldı!</p>
+    <button onclick="reset()">TEKRAR OYNA 🔄</button>
   </div>
-
   <script>
-    const canvas = document.getElementById("game");
-    const ctx = canvas.getContext("2d");
+    const c = document.getElementById("c"), ctx = c.getContext("2d");
+    const img1 = new Image(); img1.src = "yekda.jpg";
+    const img2 = new Image(); img2.src = "hassimit.jpg";
+    let W, H, gY;
+    function resize() { W = c.width = innerWidth; H = c.height = innerHeight; gY = H - 85; }
+    addEventListener("resize", resize); resize();
 
-    // Fotoğrafları yükle
-    const yekdaImg = new Image();
-    yekdaImg.src = "yekda.jpg";
-    const simitImg = new Image();
-    simitImg.src = "hassimit.jpg";
+    let state = "PLAY", dist = 0, tea = 0, spd = 5.5, frm = 0;
+    const p = { x: 65, y: gY - 28, r: 28, vy: 0, jmp: 0 };
+    const boss = { x: 0, y: 0, r: 38, rY: 0, on: false };
+    let obs = [], coins = [], pts = [], clouds = [{x:50,y:90},{x:220,y:140},{x:390,y:80}];
 
-    let W = 0, H = 0, groundY = 0;
-
-    function resizeCanvas() {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-      groundY = H - 90;
-    }
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
-
-    // Oyun Durumu
-    let state = "PLAY"; // PLAY, BOSS, ROCKET, END
-    let distance = 0;
-    const goalDistance = 100;
-    let teaScore = 0;
-    let speed = 5.5;
-    let frame = 0;
-
-    // Oyuncu (Yekda)
-    const player = {
-      x: 70,
-      y: 0,
-      r: 28,
-      vy: 0,
-      gravity: 0.72,
-      jumpPower: -14.5,
-      jumps: 0,
-      maxJumps: 2
-    };
-    player.y = groundY - player.r;
-
-    // Boss (Has Simit)
-    const boss = {
-      x: 0,
-      y: 0,
-      r: 38,
-      rocketY: 0,
-      active: false
-    };
-
-    let obstacles = [];
-    let coins = [];
-    let clouds = [
-      { x: 60, y: 90, s: 1 },
-      { x: 240, y: 140, s: 0.8 },
-      { x: 420, y: 75, s: 1.2 }
-    ];
-    let particles = [];
-
-    // iPhone & Bilgisayar Dokunma Kontrolü
-    function handleJump(e) {
+    function jump(e) {
       if (e && e.target && e.target.tagName === "BUTTON") return;
-      if (state === "PLAY" || state === "BOSS") {
-        if (player.jumps < player.maxJumps) {
-          player.vy = player.jumpPower;
-          player.jumps++;
-          spawnDust(player.x, player.y + player.r);
-        }
+      if ((state === "PLAY" || state === "BOSS") && p.jmp < 2) {
+        p.vy = -14.5; p.jmp++;
+        for(let i=0;i<6;i++) pts.push({x:p.x,y:p.y+p.r,vx:(Math.random()-0.5)*5,vy:-Math.random()*3,l:18,col:"#fff"});
       }
     }
+    addEventListener("touchstart", jump, { passive: true });
+    addEventListener("mousedown", jump);
 
-    window.addEventListener("touchstart", handleJump, { passive: true });
-    window.addEventListener("mousedown", handleJump);
-    window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" || e.code === "ArrowUp") handleJump();
-    });
-
-    function spawnDust(x, y) {
-      for (let i = 0; i < 8; i++) {
-        particles.push({
-          x: x,
-          y: y,
-          vx: (Math.random() - 0.5) * 5,
-          vy: -Math.random() * 3,
-          life: 20,
-          color: "#ffffff"
-        });
-      }
+    function drawAvatar(img, x, y, r, col, txt) {
+      ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = "#1e293b"; ctx.fill(); ctx.clip();
+      if (img.complete && img.naturalWidth > 0) ctx.drawImage(img, x - r, y - r, r * 2, r * 2);
+      else { ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center"; ctx.fillText(txt, x, y + 4); }
+      ctx.restore(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.lineWidth = 4; ctx.strokeStyle = col; ctx.stroke();
     }
 
-    function spawnFire(x, y) {
-      for (let i = 0; i < 5; i++) {
-        particles.push({
-          x: x + (Math.random() - 0.5) * 16,
-          y: y,
-          vx: (Math.random() - 0.5) * 3,
-          vy: Math.random() * 5 + 2,
-          life: 25,
-          color: Math.random() > 0.5 ? "#f97316" : "#fde047"
-        });
-      }
-    }
-
-    function drawCirclePhoto(img, x, y, r, border, fallback) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.fillStyle = "#1e293b";
-      ctx.fill();
-      ctx.clip();
-
-      if (img.complete && img.naturalWidth > 0) {
-        ctx.drawImage(img, x - r, y - r, r * 2, r * 2);
-      } else {
-        ctx.fillStyle = "#fff";
-        ctx.font = "bold 12px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(fallback, x, y + 4);
-      }
-      ctx.restore();
-
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = border;
-      ctx.stroke();
-    }
-
-    function drawCloud(x, y, scale) {
-      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
-      ctx.beginPath();
-      ctx.arc(x, y, 22 * scale, 0, Math.PI * 2);
-      ctx.arc(x + 20 * scale, y - 8 * scale, 26 * scale, 0, Math.PI * 2);
-      ctx.arc(x + 42 * scale, y, 20 * scale, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    function showModal(icon, title, desc, btnText) {
-      document.getElementById("m-icon").textContent = icon;
-      document.getElementById("m-title").textContent = title;
-      document.getElementById("m-desc").textContent = desc;
-      document.querySelector(".play-btn").textContent = btnText;
+    function endGame(ico, tit, dsc) {
+      state = "END";
+      document.getElementById("m-ico").textContent = ico;
+      document.getElementById("m-tit").textContent = tit;
+      document.getElementById("m-dsc").textContent = dsc;
       document.getElementById("modal").style.display = "flex";
     }
 
-    function restartGame() {
-      state = "PLAY";
-      distance = 0;
-      teaScore = 0;
-      speed = 5.5;
-      frame = 0;
-      player.y = groundY - player.r;
-      player.vy = 0;
-      player.jumps = 0;
-      obstacles = [];
-      coins = [];
-      boss.active = false;
-      boss.rocketY = 0;
+    function reset() {
+      state = "PLAY"; dist = 0; tea = 0; frm = 0; p.y = gY - p.r; p.vy = 0; p.jmp = 0;
+      obs = []; coins = []; boss.on = false; boss.rY = 0;
       document.getElementById("modal").style.display = "none";
+      document.getElementById("score").textContent = "🫖 ÇAY: 0";
     }
 
-    function update() {
-      frame++;
-
-      // Gökyüzü
-      ctx.fillStyle = "#5c94fc";
-      ctx.fillRect(0, 0, W, H);
-
-      // Bulutlar
-      clouds.forEach(c => {
-        if (state === "PLAY" || state === "BOSS") c.x -= 1.2 * c.s;
-        if (c.x < -80) c.x = W + 60;
-        drawCloud(c.x, c.y, c.s);
+    function loop() {
+      frm++;
+      ctx.fillStyle = "#5c94fc"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      clouds.forEach(cl => {
+        if (state !== "END") cl.x -= 1.2;
+        if (cl.x < -60) cl.x = W + 50;
+        ctx.beginPath(); ctx.arc(cl.x, cl.y, 22, 0, 7); ctx.arc(cl.x+20, cl.y-8, 25, 0, 7); ctx.arc(cl.x+40, cl.y, 20, 0, 7); ctx.fill();
       });
 
-      // Zemin (Mario Çimeni & Toprağı)
-      ctx.fillStyle = "#c84c0c";
-      ctx.fillRect(0, groundY, W, H - groundY);
-      ctx.fillStyle = "#22c55e";
-      ctx.fillRect(0, groundY, W, 16);
+      ctx.fillStyle = "#c84c0c"; ctx.fillRect(0, gY, W, H - gY);
+      ctx.fillStyle = "#22c55e"; ctx.fillRect(0, gY, W, 16);
 
-      // Çimen desenleri
-      ctx.fillStyle = "#15803d";
-      for (let gx = -(frame * speed) % 40; gx < W; gx += 40) {
-        ctx.fillRect(gx, groundY + 4, 20, 6);
-      }
+      p.vy += 0.72; p.y += p.vy;
+      if (p.y >= gY - p.r) { p.y = gY - p.r; p.vy = 0; p.jmp = 0; }
 
-      // Fizik (Yekda Zıplama)
-      player.vy += player.gravity;
-      player.y += player.vy;
-      if (player.y >= groundY - player.r) {
-        player.y = groundY - player.r;
-        player.vy = 0;
-        player.jumps = 0;
-      }
-
-      // Mesafe İlerlemesi
       if (state === "PLAY") {
-        if (frame % 10 === 0) {
-          distance++;
-          const rem = Math.max(0, goalDistance - distance);
-          document.getElementById("dist-badge").textContent = `🏁 HEDEF: ${rem}m`;
-          if (distance >= goalDistance) {
-            state = "BOSS";
-            boss.active = true;
-            boss.x = W + 60;
-            boss.y = groundY - boss.r;
-          }
+        if (frm % 10 === 0) {
+          dist++;
+          document.getElementById("dist").textContent = `🏁 HEDEF: ${Math.max(0, 100 - dist)}m`;
+          if (dist >= 100) { state = "BOSS"; boss.on = true; boss.x = W + 50; boss.y = gY - boss.r; }
         }
-
-        // Engel Üretimi
-        if (frame % 85 === 0 && distance < goalDistance - 8) {
-          const types = ["🥯", "♨️", "🧾"];
-          const pick = types[Math.floor(Math.random() * types.length)];
-          obstacles.push({ x: W + 30, y: groundY - 22, emoji: pick });
-        }
-
-        // Toplanacak Çaylar (Mario Altını gibi)
-        if (frame % 55 === 0) {
-          coins.push({ x: W + 30, y: groundY - 95 - Math.random() * 60 });
-        }
+        if (frm % 85 === 0 && dist < 92) obs.push({ x: W + 30, y: gY - 22, e: ["🥯","♨️","🧾"][Math.floor(Math.random()*3)] });
+        if (frm % 55 === 0) coins.push({ x: W + 30, y: gY - 95 - Math.random() * 60 });
       }
 
-      // Çayları Çiz ve Topla
-      ctx.font = "28px sans-serif";
-      ctx.textAlign = "center";
+      ctx.font = "28px sans-serif"; ctx.textAlign = "center";
       for (let i = coins.length - 1; i >= 0; i--) {
-        let c = coins[i];
-        if (state === "PLAY" || state === "BOSS") c.x -= speed;
-        ctx.fillText("🫖", c.x, c.y + 10);
-
-        if (Math.hypot(player.x - c.x, player.y - c.y) < player.r + 18) {
-          teaScore++;
-          document.getElementById("score-badge").textContent = `🫖 ÇAY: ${teaScore}`;
-          spawnDust(c.x, c.y);
-          coins.splice(i, 1);
-          continue;
+        let cn = coins[i]; if (state !== "END") cn.x -= spd;
+        ctx.fillText("🫖", cn.x, cn.y + 10);
+        if (Math.hypot(p.x - cn.x, p.y - cn.y) < p.r + 18) {
+          tea++; document.getElementById("score").textContent = `🫖 ÇAY: ${tea}`; coins.splice(i, 1); continue;
         }
-        if (c.x < -40) coins.splice(i, 1);
+        if (cn.x < -40) coins.splice(i, 1);
       }
 
-      // Engelleri Çiz ve Çarpışma Kontrolü
-      for (let i = obstacles.length - 1; i >= 0; i--) {
-        let obs = obstacles[i];
-        if (state === "PLAY" || state === "BOSS") obs.x -= speed;
-        ctx.fillText(obs.emoji, obs.x, obs.y + 10);
-
-        if (state === "PLAY" && Math.hypot(player.x - obs.x, player.y - obs.y) < player.r + 12) {
-          state = "END";
-          showModal("🥯😵", "BAYAT SİMİTE TAKILDIN!", "Has Simit Çay Evi'ne ulaşamadan engellere takıldın. Hadi bir daha dene!", "TEKRAR DENE 🔄");
+      for (let i = obs.length - 1; i >= 0; i--) {
+        let o = obs[i]; if (state !== "END") o.x -= spd;
+        ctx.fillText(o.e, o.x, o.y + 10);
+        if (state === "PLAY" && Math.hypot(p.x - o.x, p.y - o.y) < p.r + 12) {
+          endGame("🥯😵", "BAYAT SİMİTE TAKILDIN!", "Has Simit Çay Evi'ne ulaşamadan engellere takıldın. Hadi bir daha!");
         }
-        if (obs.x < -40) obstacles.splice(i, 1);
+        if (o.x < -40) obs.splice(i, 1);
       }
 
-      // Yolun Sonu: Has Simit Çay Evi Boss'u
-      if (boss.active) {
+      if (boss.on) {
         if (state === "BOSS") {
-          if (boss.x > W - 95) {
-            boss.x -= 3.5;
-          } else {
-// Yerinde zıplayarak bekliyor
-boss.y = (groundY - boss.r) - Math.abs(Math.sin(frame * 0.08)) * 35;
-}
-// Yekda Has Simit'e çarpınca roket devreye girer!
-if (Math.hypot(player.x - boss.x, player.y - boss.y) < player.r + boss.r) {
-state = "ROCKET";
-player.vy = -10;
-}
-}
-if (state === "ROCKET") {
-boss.rocketY -= 8.5;
-spawnFire(boss.x, boss.y + boss.rocketY + boss.r);
-ctx.font = "54px sans-serif";
-ctx.fillText("🚀", boss.x, boss.y + boss.rocketY + boss.r + 25);
-if (boss.y + boss.rocketY < -100) {
-state = "END";
-showModal("🏆🚀", "KAZANDIN YEKDA!", Tam ${teaScore} çay toplayıp Has Simit Çay Evi'ni rokete bağlayarak uzaya fırlattın!, "BİR DAHA FIRLAT 🔄");
-}
-}
-drawCirclePhoto(simitImg, boss.x, boss.y + boss.rocketY, boss.r, "#ef4444", "HAS SİMİT");
-}
-// Oyuncu (Yekda) Çizimi
-drawCirclePhoto(yekdaImg, player.x, player.y, player.r, "#fde047", "YEKDA");
-// Başlangıç İpucu
-if (state === "PLAY" && distance < 12) {
-ctx.fillStyle = "rgba(0,0,0,0.6)";
-ctx.font = "bold 16px sans-serif";
-ctx.fillText("👆 Zıplamak için ekrana dokun! (Çift zıplama var)", W / 2, H / 2 - 40);
-}
-// Parçacıklar
-for (let i = particles.length - 1; i >= 0; i--) {
-let p = particles[i];
-p.x += p.vx;
-p.y += p.vy;
-p.life--;
-ctx.fillStyle = p.color;
-ctx.beginPath();
-ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-ctx.fill();
-if (p.life <= 0) particles.splice(i, 1);
-}
-requestAnimationFrame(update);
-}
-update();
+          if (boss.x > W - 90) boss.x -= 3.5;
+          else boss.y = (gY - boss.r) - Math.abs(Math.sin(frm * 0.08)) * 35;
+          if (Math.hypot(p.x - boss.x, p.y - boss.y) < p.r + boss.r) { state = "ROCKET"; p.vy = -10; }
+        }
+        if (state === "ROCKET") {
+          boss.rY -= 8.5;
+          for(let i=0;i<4;i++) pts.push({x:boss.x+(Math.random()-0.5)*14,y:boss.y+boss.rY+boss.r,vx:(Math.random()-0.5)*3,vy:Math.random()*5+2,l:22,col:"#f97316"});
+          ctx.font = "54px sans-serif"; ctx.fillText("🚀", boss.x, boss.y + boss.rY + boss.r + 25);
+          if (boss.y + boss.rY < -100) endGame("🏆🚀", "KAZANDIN YEKDA!", `Tam ${tea} çay toplayıp Has Simit Çay Evi'ni rokete bağlayarak uzaya fırlattın!`);
+        }
+        drawAvatar(img2, boss.x, boss.y + boss.rY, boss.r, "#ef4444", "HAS SİMİT");
+      }
 
+      drawAvatar(img1, p.x, p.y, p.r, "#fde047", "YEKDA");
+      if (state === "PLAY" && dist < 12) { ctx.fillStyle = "rgba(0,0,0,0.65)"; ctx.font = "bold 15px sans-serif"; ctx.fillText("👆 Zıplamak için dokun! (Çift zıplama var)", W/2, H/2 - 30); }
+
+      for (let i = pts.length - 1; i >= 0; i--) {
+        let pt = pts[i]; pt.x += pt.vx; pt.y += pt.vy; pt.l--;
+        ctx.fillStyle = pt.col; ctx.beginPath(); ctx.arc(pt.x, pt.y, 4, 0, 7); ctx.fill();
+        if (pt.l <= 0) pts.splice(i, 1);
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
