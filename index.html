@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>YEKDA vs. HAS SİMİT ÇAY EVİ</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at top, #1e1b4b, #090d16);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 12px;
+    }
+
+    #game-screen {
+      display: flex;
+      width: 100%;
+      max-width: 450px;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 92vh;
+      position: relative;
+    }
+    .header {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #fbbf24;
+      text-shadow: 0 2px 10px rgba(251, 191, 36, 0.5);
+    }
+
+    /* Can Barları */
+    .bars-container {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    .fighter-bar { flex: 1; }
+    .fighter-name { font-size: 13px; font-weight: bold; margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .hp-bg {
+      width: 100%;
+      height: 16px;
+      background: #334155;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid #fff;
+    }
+    .hp-fill {
+      height: 100%;
+      transition: width 0.25s ease-out;
+    }
+    #p1-hp { background: linear-gradient(90deg, #10b981, #34d399); width: 100%; }
+    #p2-hp { background: linear-gradient(90deg, #ef4444, #f87171); width: 100%; }
+
+    /* Arena */
+    .arena {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      position: relative;
+      background: rgba(255,255,255,0.03);
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.1);
+      margin: 8px 0;
+      overflow: hidden;
+    }
+    .fighter {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      transition: transform 0.15s;
+    }
+    .avatar {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #fff;
+      box-shadow: 0 0 20px rgba(0,0,0,0.6);
+      background: #1e293b;
+    }
+    #p1-avatar { border-color: #34d399; }
+    #p2-avatar { border-color: #f87171; }
+
+    /* Roket & Uzay Efektleri */
+    #rocket-emoji {
+      display: none;
+      font-size: 65px;
+      margin-top: -18px;
+      filter: drop-shadow(0 10px 15px rgba(249, 115, 22, 0.8));
+    }
+    .fly-to-space {
+      animation: launchRocket 3.2s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+    }
+    @keyframes launchRocket {
+      0% { transform: translateY(0) rotate(0deg); }
+      15% { transform: translateY(15px) rotate(-5deg); }
+      30% { transform: translateY(-20px) rotate(5deg); }
+      100% { transform: translateY(-900px) scale(0.2) rotate(15deg); opacity: 0; }
+    }
+
+    /* Vuruş Animasyonları */
+    .attack-move { transform: translateX(45px) scale(1.1); }
+    .hit-shake { animation: shake 0.35s; filter: brightness(1.8) sepia(1) hue-rotate(-50deg) saturate(5); }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-14px) rotate(-8deg); }
+      50% { transform: translateX(14px) rotate(8deg); }
+      75% { transform: translateX(-8px); }
+    }
+
+    /* Çizgi Roman Efekt Yazısı */
+    #hit-text {
+      position: absolute;
+      top: 15%;
+      font-size: 24px;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 2px 2px 0 #dc2626, -2px -2px 0 #000;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 10;
+      text-align: center;
+      padding: 0 10px;
+    }
+    .pop-text { animation: popAnim 0.7s ease-out forwards; }
+    @keyframes popAnim {
+      0% { opacity: 0; transform: scale(0.5) translateY(10px); }
+      30% { opacity: 1; transform: scale(1.2) translateY(0); }
+      100% { opacity: 0; transform: scale(1) translateY(-25px); }
+    }
+
+    /* Saldırı Butonları */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .skill-btn {
+      background: linear-gradient(180deg, #334155, #1e293b);
+      border: 2px solid #475569;
+      color: #fff;
+      padding: 14px 8px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.1s, border-color 0.2s;
+    }
+    .skill-btn:active { transform: scale(0.95); border-color: #fbbf24; }
+    .skill-btn span { font-size: 11px; color: #94a3b8; font-weight: normal; }
+    .ulti-btn {
+      grid-column: span 2;
+      background: linear-gradient(45deg, #dc2626, #d97706);
+      border-color: #fde047;
+      font-size: 16px;
+    }
+    .ulti-btn span { color: #fef08a; }
+
+    /* Zafer Ekranı */
+    #win-modal {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.92);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 20;
+    }
+    #win-modal h2 { font-size: 28px; color: #fbbf24; margin-bottom: 10px; }
+    #win-modal p { font-size: 16px; line-height: 1.5; color: #e2e8f0; margin-bottom: 20px; }
+    .restart-btn {
+      background: linear-gradient(45deg, #f59e0b, #ef4444);
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="game-screen">
+    <div class="header">ROUND 1 • FIGHT!</div>
+
+    <div class="bars-container">
+      <div class="fighter-bar">
+        <div class="fighter-name"><span>YEKDA</span><span id="p1-hp-text">100%</span></div>
+        <div class="hp-bg"><div id="p1-hp" class="hp-fill"></div></div>
+      </div>
+      <div class="fighter-bar">
+        <div class="fighter-name"><span>HAS SİMİT</span><span id="p2-hp-text">100%</span></div>
+        <div class="hp-bg"><div id="p2-hp" class="hp-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="arena">
+      <div id="hit-text">ÇOTANK!</div>
+
+      <div class="fighter" id="p1-box">
+        <img id="p1-avatar" class="avatar" src="yekda.jpg" alt="Yekda" />
+        <small style="margin-top:6px; font-weight:bold; color:#34d399;">YEKDA</small>
+      </div>
+
+      <div class="fighter" id="p2-box">
+        <img id="p2-avatar" class="avatar" src="hassimit.jpg" alt="Has Simit" />
+        <div id="rocket-emoji">🚀</div>
+        <small id="p2-label" style="margin-top:6px; font-weight:bold; color:#f87171;">HAS SİMİT</small>
+      </div>
+    </div>
+
+    <div class="controls" id="controls-area">
+      <button class="skill-btn" onclick="attack(14, '🫖 ÇAY BARDAĞI FIRLATILDI!')">
+        🫖 Çay Bardağı Fırlat
+        <span>Hızlı ve sıcak hasar</span>
+      </button>
+      <button class="skill-btn" onclick="attack(20, '🥯 BAYAT SİMİT KOMBOSU!')">
+        🥯 Bayat Simit Kombosu
+        <span>Taş gibi ağır darbe</span>
+      </button>
+      <button class="skill-btn" onclick="attack(18, '🗣️ BOŞ MUHABBET ATAĞI!')">
+        🗣️ Boş Muhabbet Atak
+        <span>Rakibin beyni yandı</span>
+      </button>
+      <button class="skill-btn" onclick="attack(22, '🧾 HESABI ÖDEMEDEN KAÇIŞ!')">
+        🧾 Hesaptan Kaçış
+        <span>Kritik moral hasarı</span>
+      </button>
+      <button class="skill-btn ulti-btn" onclick="attack(35, '🔥 SÜPER KARIŞIK TOST ULTİSİ!')">
+        💥 ULTİ: SÜPER TOST BASKINI
+        <span>Maksimum yıkım gücü</span>
+      </button>
+    </div>
+
+    <!-- ZAFER EKRANI -->
+    <div id="win-modal">
+      <div style="font-size:50px;">🏆🚀</div>
+      <h2>K.O. - KAZANAN: YEKDA!</h2>
+      <p>Has Simit Çay Evi başarıyla rokete bağlanıp uzayın derinliklerine fırlatıldı! Artık yörüngede çay demlerler.</p>
+      <button class="restart-btn" onclick="resetGame()">Tekrar Dövmek İstiyorum 🔄</button>
+    </div>
+  </div>
+
+  <script>
+    let enemyHp = 100;
+
+    function attack(dmg, label) {
+      if (enemyHp <= 0) return;
+
+      const p1Box = document.getElementById("p1-box");
+      const p2Box = document.getElementById("p2-box");
+      const hitText = document.getElementById("hit-text");
+
+      p1Box.classList.add("attack-move");
+      setTimeout(() => p1Box.classList.remove("attack-move"), 180);
+
+      p2Box.classList.remove("hit-shake");
+      void p2Box.offsetWidth;
+      p2Box.classList.add("hit-shake");
+
+      hitText.textContent = label;
+      hitText.classList.remove("pop-text");
+      void hitText.offsetWidth;
+      hitText.classList.add("pop-text");
+
+      enemyHp = Math.max(0, enemyHp - dmg);
+      document.getElementById("p2-hp").style.width = enemyHp + "%";
+      document.getElementById("p2-hp-text").textContent = enemyHp + "%";
+
+      if (enemyHp === 0) {
+        triggerRocketEnding();
+      }
+    }
+
+    function triggerRocketEnding() {
+      document.getElementById("controls-area").style.pointerEvents = "none";
+      const p2Box = document.getElementById("p2-box");
+      const rocket = document.getElementById("rocket-emoji");
+      const label = document.getElementById("p2-label");
+
+      label.textContent = "ELVEDA DÜNYA!";
+      rocket.style.display = "block";
+
+      setTimeout(() => {
+        p2Box.classList.add("fly-to-space");
+      }, 400);
+
+      setTimeout(() => {
+        document.getElementById("win-modal").style.display = "flex";
+      }, 2800);
+    }
+
+    function resetGame() {
+      enemyHp = 100;
+document.getElementById("p2-hp").style.width = "100%";
+document.getElementById("p2-hp-text").textContent = "100%";
+document.getElementById("win-modal").style.display = "none";
+document.getElementById("controls-area").style.pointerEvents = "auto";
+const p2Box = document.getElementById("p2-box");
+p2Box.classList.remove("fly-to-space");
+document.getElementById("rocket-emoji").style.display = "none";
+document.getElementById("p2-label").textContent = "HAS SİMİT";
+}
