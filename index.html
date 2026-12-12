@@ -3,225 +3,95 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>YEKDA'NIN EĞLENCE MERKEZİ</title>
+  <title>YEKDA vs HAS SİMİT</title>
+  <script>if(!location.search.includes("v="))location.replace(location.pathname+"?v="+Math.floor(Math.random()*999999));</script>
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-    body {
-      margin: 0;
-      min-height: 100dvh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(135deg, #1e1b4b, #311042, #0f172a);
-      color: #fff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 20px 16px;
-      text-align: center;
-      overflow-x: hidden;
-    }
-
-    /* Yekda Profil Kartı */
-    .profile-box {
-      position: relative;
-      margin-top: 8px;
-      margin-bottom: 14px;
-    }
-    .crown {
-      font-size: 32px;
-      position: absolute;
-      top: -24px;
-      left: 50%;
-      transform: translateX(-50%) rotate(-8deg);
-      animation: float 2s ease-in-out infinite;
-    }
-    @keyframes float { 0%, 100% { transform: translateX(-50%) translateY(0) rotate(-8deg); } 50% { transform: translateX(-50%) translateY(-6px) rotate(4deg); } }
-
-    .avatar {
-      width: 115px;
-      height: 115px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 4px solid #fbbf24;
-      box-shadow: 0 0 25px rgba(251, 191, 36, 0.5);
-      background: #1e293b;
-      transition: transform 0.3s;
-    }
-    .avatar.pop { transform: scale(1.12) rotate(5deg); }
-
-    h1 {
-      font-size: 22px;
-      margin: 6px 0 4px;
-      color: #fde047;
-      letter-spacing: 0.5px;
-    }
-    .subtitle {
-      font-size: 13px;
-      color: #cbd5e1;
-      margin-bottom: 18px;
-    }
-
-    /* Ana Ekran Kartı */
-    .card {
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 22px;
-      padding: 22px 18px;
-      width: 100%;
-      max-width: 400px;
-      min-height: 150px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 18px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-    }
-    #display-text {
-      font-size: 17px;
-      font-weight: 600;
-      line-height: 1.5;
-      color: #fff;
-    }
-
-    /* Butonlar */
-    .btn-group {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      width: 100%;
-      max-width: 400px;
-    }
-    .btn {
-      border: none;
-      padding: 15px 20px;
-      border-radius: 16px;
-      font-size: 15px;
-      font-weight: 800;
-      color: #fff;
-      cursor: pointer;
-      transition: transform 0.15s;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.25);
-    }
-    .btn:active { transform: scale(0.96); }
-    .btn-1 { background: linear-gradient(45deg, #f59e0b, #ef4444); }
-    .btn-2 { background: linear-gradient(45deg, #8b5cf6, #ec4899); }
-    .btn-3 { background: linear-gradient(45deg, #10b981, #059669); position: relative; }
-
-    /* Konfeti Efekti */
-    .confetti {
-      position: fixed;
-      font-size: 24px;
-      pointer-events: none;
-      animation: fall 2s linear forwards;
-      z-index: 50;
-    }
-    @keyframes fall {
-      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
-    }
+    *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+    body{margin:0;height:100dvh;overflow:hidden;font-family:-apple-system,sans-serif;background:radial-gradient(circle at 50% 20%,#2e1065,#0f172a 65%,#020617);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+    .top{width:100%;max-width:450px;padding:12px 14px 4px}
+    .title{text-align:center;font-size:17px;font-weight:900;color:#fde047;margin-bottom:8px}
+    .bars{display:flex;gap:10px}
+    .box{flex:1;background:rgba(255,255,255,0.08);padding:7px;border-radius:10px;border:1px solid rgba(255,255,255,0.15)}
+    .lbl{display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:3px}
+    .bg{width:100%;height:11px;background:#1e293b;border-radius:6px;overflow:hidden}
+    .fill{height:100%;transition:width .25s}
+    #hp1{background:linear-gradient(90deg,#10b981,#34d399);width:100%}
+    #hp2{background:linear-gradient(90deg,#ef4444,#f97316);width:100%}
+    .arena{position:relative;width:calc(100% - 28px);max-width:430px;flex:1;margin:8px 0;background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,255,255,0.15);border-radius:22px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;overflow:hidden}
+    .fighter{display:flex;flex-direction:column;align-items:center;position:relative;transition:transform .2s;z-index:4}
+    .avatar{width:102px;height:102px;border-radius:50%;object-fit:cover;border:4px solid #fff;background:#1e293b;box-shadow:0 8px 20px rgba(0,0,0,0.6)}
+    #av1{border-color:#34d399}
+    #av2{border-color:#f87171}
+    .tag{margin-top:7px;font-size:11px;font-weight:900;padding:3px 9px;border-radius:9px;background:rgba(0,0,0,0.6)}
+    .proj{position:absolute;font-size:36px;z-index:8;pointer-events:none;transition:left .34s linear,transform .34s linear}
+    .pop{position:absolute;top:16%;left:50%;transform:translateX(-50%);font-size:20px;font-weight:900;color:#fde047;text-shadow:0 2px 6px #dc2626;white-space:nowrap;z-index:12;animation:popUp .75s forwards}
+    @keyframes popUp{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}30%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-28px) scale(1)}}
+    .shake{animation:shk .35s;filter:brightness(1.6) saturate(2)}
+    @keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-11px) rotate(-7deg)}50%{transform:translateX(11px) rotate(7deg)}75%{transform:translateX(-5px)}}
+    #rocket{display:none;font-size:58px;margin-top:-15px;filter:drop-shadow(0 10px 14px #f97316)}
+    .launch{animation:fly 2.7s cubic-bezier(.55,.05,.67,.19) forwards}
+    @keyframes fly{0%{transform:translateY(0)}20%{transform:translateY(14px) rotate(-4deg)}100%{transform:translateY(-850px) scale(.2) rotate(12deg);opacity:0}}
+    .ctrls{width:100%;max-width:450px;padding:6px 14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .btn{background:rgba(255,255,255,0.12);border:1.5px solid rgba(255,255,255,0.25);color:#fff;padding:12px 6px;border-radius:14px;font-size:14px;font-weight:800;cursor:pointer}
+    .btn:active{transform:scale(.94);border-color:#fde047}
+    .ulti{grid-column:span 2;background:linear-gradient(45deg,#dc2626,#f59e0b);border-color:#fde047;font-size:15px}
+    #win{display:none;position:fixed;inset:0;background:rgba(2,6,23,.92);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:30}
+    #win h2{font-size:26px;color:#fde047;margin:10px 0}
+    #win p{font-size:15px;color:#e2e8f0;max-width:310px;line-height:1.5;margin-bottom:22px}
+    .rst{background:linear-gradient(45deg,#10b981,#059669);color:#fff;border:none;padding:15px 30px;font-size:16px;font-weight:900;border-radius:14px;cursor:pointer}
   </style>
 </head>
 <body>
-
-  <div class="profile-box">
-    <div class="crown">👑</div>
-    <img src="yekda.jpg" id="yekda-pic" class="avatar" alt="Yekda" />
+  <div class="top">
+    <div class="title">⚡ YEKDA vs. HAS SİMİT ÇAY EVİ ⚡</div>
+    <div class="bars">
+      <div class="box"><div class="lbl"><span style="color:#34d399">YEKDA</span><span>100%</span></div><div class="bg"><div id="hp1" class="fill"></div></div></div>
+      <div class="box"><div class="lbl"><span style="color:#f87171">HAS SİMİT</span><span id="t2">100%</span></div><div class="bg"><div id="hp2" class="fill"></div></div></div>
+    </div>
   </div>
-
-  <h1>Yekda'nın Sıkıntı Savar Merkezi</h1>
-  <div class="subtitle">Canın sıkıldıysa aşağıdaki butonlardan birine bas ✨</div>
-
-  <div class="card">
-    <div id="display-text">Hazırsan başlıyoruz! Bakalım bugün şansına ne çıkacak? 👇</div>
+  <div class="arena" id="arena">
+    <div class="fighter" id="f1"><img id="av1" class="avatar" src="yekda.jpg" alt="Yekda" /><div class="tag" style="color:#34d399">YEKDA</div></div>
+    <div class="fighter" id="f2"><img id="av2" class="avatar" src="hassimit.jpg" alt="Has Simit" /><div id="rocket">🚀</div><div class="tag" id="tag2" style="color:#f87171">HAS SİMİT</div></div>
   </div>
-
-  <div class="btn-group">
-    <button class="btn btn-1" onclick="bosMuhabbet()">🗣️ Acil Boş Muhabbet Başlat</button>
-    <button class="btn btn-2" onclick="yekdaUnvan()">✨ Yekda'nın Günün Unvanı</button>
-    <button class="btn btn-3" id="run-btn" onclick="kacanButon()">🎁 Sürpriz Ödülü Kap (Yakalayabilirsen)</button>
+  <div class="ctrls" id="ctrls">
+    <button class="btn" onclick="hit('🫖',14,'SICAK ÇAY!')">🫖 Çay Fırlat</button>
+    <button class="btn" onclick="hit('🥯',18,'BAYAT SİMİT!')">🥯 Simit At</button>
+    <button class="btn" onclick="hit('🗣️',16,'BOŞ MUHABBET!')">🗣️ Boş Muhabbet</button>
+    <button class="btn" onclick="hit('🧾',22,'HESAP ŞOKU!')">🧾 Hesap Fırlat</button>
+    <button class="btn ulti" onclick="hit('🥪',35,'🔥 SÜPER TOST ULTİSİ!')">💥 ULTİ: SÜPER TOST BASKINI</button>
   </div>
-
+  <div id="win">
+    <div style="font-size:60px">🏆🚀</div>
+    <h2>K.O. - KAZANAN: YEKDA!</h2>
+    <p>Has Simit Çay Evi rokete bağlanıp uzayın derinliklerine fırlatıldı! Artık Mars'ta çay demlerler.</p>
+    <button class="rst" onclick="rst()">TEKRAR DÖV 🔄</button>
+  </div>
   <script>
-    const muhabbetler = [
-      "Sence penguenlerin dizleri var mıdır? Cevabını hemen bana yaz!",
-      "Bir ördek boyutunda 100 atla mı dövüşürsün, yoksa at boyutunda 1 ördekle mi?",
-      "Menemen soğanlı mı olur soğansız mı? Yanlış cevap verirsen site kendini kapatır.",
-      "Şu an dünya üzerindeki en gereksiz ama en komik süper güç ne olurdu?",
-      "Gece saat 03.00'te aklına gelen en saçma düşünce neydi?",
-      "Sence balıklar susar mı? Çok ciddi bir soru, düşünerek cevap ver.",
-      "Eğer bir meyve olsaydın kesinlikle hangisi olurdun ve neden?"
-    ];
-
-    const unvanlar = [
-      "🏆 Bugünün Unvanı: Dünya Boş Muhabbet Federasyonu Başkanı Yekda!",
-      "🌟 Bugünün Unvanı: Ortamın Neşe Kaynağı & Çay Gurmesi Yekda!",
-      "⚡ Bugünün Unvanı: Sıkıntıyı Tek Bakışıyla Yok Eden Süper Kahraman Yekda!",
-      "🎭 Bugünün Unvanı: Mizah Seviyesi Arşa Çıkmış Efsane Yekda!",
-      "👑 Bugünün Unvanı: Canı Sıkılınca Bile Karizmasından Ödün Vermeyen Yekda!"
-    ];
-
-    let escapeCount = 0;
-
-    function animateAvatar() {
-      const pic = document.getElementById("yekda-pic");
-      pic.classList.remove("pop");
-      void pic.offsetWidth;
-      pic.classList.add("pop");
+    let hp=100,busy=false;
+    function hit(e,d,l){
+      if(hp<=0||busy)return;busy=true;
+      const a=document.getElementById("arena"),f1=document.getElementById("f1"),f2=document.getElementById("f2");
+      f1.style.transform="translateX(26px) scale(1.08)";setTimeout(()=>f1.style.transform="translateX(0) scale(1)",180);
+      const it=document.createElement("div");it.className="proj";it.textContent=e;it.style.left="85px";it.style.top="42%";a.appendChild(it);
+      requestAnimationFrame(()=>{it.style.left=(a.clientWidth-120)+"px";it.style.transform="rotate(540deg) scale(1.3)"});
+      setTimeout(()=>{
+        it.remove();f2.classList.remove("shake");void f2.offsetWidth;f2.classList.add("shake");
+        const p=document.createElement("div");p.className="pop";p.textContent="-"+d+" "+l;a.appendChild(p);setTimeout(()=>p.remove(),750);
+        hp=Math.max(0,hp-d);document.getElementById("hp2").style.width=hp+"%";document.getElementById("t2").textContent=hp+"%";busy=false;
+        if(hp===0){
+          document.getElementById("ctrls").style.pointerEvents="none";
+          document.getElementById("rocket").style.display="block";
+          document.getElementById("tag2").textContent="ELVEDA DÜNYA!";
+          setTimeout(()=>f2.classList.add("launch"),300);
+          setTimeout(()=>document.getElementById("win").style.display="flex",2500);
+        }
+      },340);
     }
-
-    function spawnConfetti() {
-      const emojis = ["🎉", "✨", "🫖", "🔥", "👑", "😂"];
-      for (let i = 0; i < 18; i++) {
-        const el = document.createElement("div");
-        el.className = "confetti";
-        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-        el.style.left = Math.random() * 95 + "vw";
-        el.style.top = "-30px";
-        el.style.animationDuration = (Math.random() * 1.2 + 1.2) + "s";
-        document.body.appendChild(el);
-        setTimeout(() => el.remove(), 2500);
-      }
-    }
-
-    function bosMuhabbet() {
-      animateAvatar();
-      const pick = muhabbetler[Math.floor(Math.random() * muhabbetler.length)];
-      document.getElementById("display-text").textContent = pick;
-    }
-
-    function yekdaUnvan() {
-      animateAvatar();
-      spawnConfetti();
-      const pick = unvanlar[Math.floor(Math.random() * unvanlar.length)];
-      document.getElementById("display-text").textContent = pick;
-    }
-
-    function kacanButon() {
-      const btn = document.getElementById("run-btn");
-      const text = document.getElementById("display-text");
-      escapeCount++;
-
-      if (escapeCount < 5) {
-        const randomX = (Math.random() - 0.5) * 140;
-        const randomY = (Math.random() - 0.5) * 90;
-        btn.style.transform = `translate(${randomX}px, ${randomY}px)`;
-        const bahaneler = [
-          "Hop! Çok yavaşsın, bir daha dene 😜",
-          "Az daha yakalıyordun, kaçtım! 🏃‍♂️",
-          "Ödül o kadar kolay değil Yekda! 😂",
-          "Son bir hamle daha, yakalayacaksın! 🔥"
-        ];
-        text.textContent = bahaneler[escapeCount - 1];
-      } else {
-        btn.style.transform = "translate(0, 0)";
-        btn.textContent = "🎉 Ödül Kazanıldı!";
-        animateAvatar();
-        spawnConfetti();
-        text.textContent = "🎊 TEBRİKLER YEKDA! Benden 1 adet sıcak çay + sınırsız boş muhabbet hakkı kazandın! Ekran görüntüsü alıp atmayı unutma 😄";
-        escapeCount = 0;
-      }
+    function rst(){
+      hp=100;busy=false;document.getElementById("hp2").style.width="100%";document.getElementById("t2").textContent="100%";
+      document.getElementById("win").style.display="none";document.getElementById("ctrls").style.pointerEvents="auto";
+      const f2=document.getElementById("f2");f2.classList.remove("launch");
+      document.getElementById("rocket").style.display="none";document.getElementById("tag2").textContent="HAS SİMİT";
     }
   </script>
 </body>
