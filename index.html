@@ -2,149 +2,227 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>YEKDA vs HAS SİMİT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>YEKDA'NIN EĞLENCE MERKEZİ</title>
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #5c94fc; font-family: -apple-system, sans-serif; }
-    canvas { display: block; width: 100vw; height: 100vh; }
-    #hud { position: fixed; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; pointer-events: none; z-index: 10; }
-    .badge { background: rgba(0,0,0,0.7); color: #fff; padding: 8px 14px; border-radius: 20px; font-weight: 800; font-size: 14px; border: 2px solid #fbbf24; }
-    #modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #fff; padding: 24px; z-index: 30; }
-    #modal h1 { font-size: 26px; color: #fbbf24; margin: 10px 0; }
-    #modal p { font-size: 16px; max-width: 320px; margin-bottom: 22px; }
-    button { background: #22c55e; color: #fff; border: none; padding: 15px 34px; font-size: 18px; font-weight: 900; border-radius: 14px; cursor: pointer; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #1e1b4b, #311042, #0f172a);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px;
+      text-align: center;
+      overflow-x: hidden;
+    }
+
+    /* Yekda Profil Kartı */
+    .profile-box {
+      position: relative;
+      margin-top: 8px;
+      margin-bottom: 14px;
+    }
+    .crown {
+      font-size: 32px;
+      position: absolute;
+      top: -24px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-8deg);
+      animation: float 2s ease-in-out infinite;
+    }
+    @keyframes float { 0%, 100% { transform: translateX(-50%) translateY(0) rotate(-8deg); } 50% { transform: translateX(-50%) translateY(-6px) rotate(4deg); } }
+
+    .avatar {
+      width: 115px;
+      height: 115px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #fbbf24;
+      box-shadow: 0 0 25px rgba(251, 191, 36, 0.5);
+      background: #1e293b;
+      transition: transform 0.3s;
+    }
+    .avatar.pop { transform: scale(1.12) rotate(5deg); }
+
+    h1 {
+      font-size: 22px;
+      margin: 6px 0 4px;
+      color: #fde047;
+      letter-spacing: 0.5px;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 18px;
+    }
+
+    /* Ana Ekran Kartı */
+    .card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 22px;
+      padding: 22px 18px;
+      width: 100%;
+      max-width: 400px;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    #display-text {
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: #fff;
+    }
+
+    /* Butonlar */
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      max-width: 400px;
+    }
+    .btn {
+      border: none;
+      padding: 15px 20px;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.15s;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-1 { background: linear-gradient(45deg, #f59e0b, #ef4444); }
+    .btn-2 { background: linear-gradient(45deg, #8b5cf6, #ec4899); }
+    .btn-3 { background: linear-gradient(45deg, #10b981, #059669); position: relative; }
+
+    /* Konfeti Efekti */
+    .confetti {
+      position: fixed;
+      font-size: 24px;
+      pointer-events: none;
+      animation: fall 2s linear forwards;
+      z-index: 50;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+    }
   </style>
 </head>
 <body>
-  <div id="hud">
-    <div class="badge" id="dist">🏁 HEDEF: 100m</div>
-    <div class="badge" id="score">🫖 ÇAY: 0</div>
+
+  <div class="profile-box">
+    <div class="crown">👑</div>
+    <img src="yekda.jpg" id="yekda-pic" class="avatar" alt="Yekda" />
   </div>
-  <canvas id="c"></canvas>
-  <div id="modal">
-    <div id="m-ico" style="font-size:60px;">🚀🏆</div>
-    <h1 id="m-tit">KAZANDIN YEKDA!</h1>
-    <p id="m-dsc">Has Simit Çay Evi rokete bağlanıp uzaya fırlatıldı!</p>
-    <button onclick="reset()">TEKRAR OYNA 🔄</button>
+
+  <h1>Yekda'nın Sıkıntı Savar Merkezi</h1>
+  <div class="subtitle">Canın sıkıldıysa aşağıdaki butonlardan birine bas ✨</div>
+
+  <div class="card">
+    <div id="display-text">Hazırsan başlıyoruz! Bakalım bugün şansına ne çıkacak? 👇</div>
   </div>
+
+  <div class="btn-group">
+    <button class="btn btn-1" onclick="bosMuhabbet()">🗣️ Acil Boş Muhabbet Başlat</button>
+    <button class="btn btn-2" onclick="yekdaUnvan()">✨ Yekda'nın Günün Unvanı</button>
+    <button class="btn btn-3" id="run-btn" onclick="kacanButon()">🎁 Sürpriz Ödülü Kap (Yakalayabilirsen)</button>
+  </div>
+
   <script>
-    const c = document.getElementById("c"), ctx = c.getContext("2d");
-    const img1 = new Image(); img1.src = "yekda.jpg";
-    const img2 = new Image(); img2.src = "hassimit.jpg";
-    let W, H, gY;
-    function resize() { W = c.width = innerWidth; H = c.height = innerHeight; gY = H - 85; }
-    addEventListener("resize", resize); resize();
+    const muhabbetler = [
+      "Sence penguenlerin dizleri var mıdır? Cevabını hemen bana yaz!",
+      "Bir ördek boyutunda 100 atla mı dövüşürsün, yoksa at boyutunda 1 ördekle mi?",
+      "Menemen soğanlı mı olur soğansız mı? Yanlış cevap verirsen site kendini kapatır.",
+      "Şu an dünya üzerindeki en gereksiz ama en komik süper güç ne olurdu?",
+      "Gece saat 03.00'te aklına gelen en saçma düşünce neydi?",
+      "Sence balıklar susar mı? Çok ciddi bir soru, düşünerek cevap ver.",
+      "Eğer bir meyve olsaydın kesinlikle hangisi olurdun ve neden?"
+    ];
 
-    let state = "PLAY", dist = 0, tea = 0, spd = 5.5, frm = 0;
-    const p = { x: 65, y: gY - 28, r: 28, vy: 0, jmp: 0 };
-    const boss = { x: 0, y: 0, r: 38, rY: 0, on: false };
-    let obs = [], coins = [], pts = [], clouds = [{x:50,y:90},{x:220,y:140},{x:390,y:80}];
+    const unvanlar = [
+      "🏆 Bugünün Unvanı: Dünya Boş Muhabbet Federasyonu Başkanı Yekda!",
+      "🌟 Bugünün Unvanı: Ortamın Neşe Kaynağı & Çay Gurmesi Yekda!",
+      "⚡ Bugünün Unvanı: Sıkıntıyı Tek Bakışıyla Yok Eden Süper Kahraman Yekda!",
+      "🎭 Bugünün Unvanı: Mizah Seviyesi Arşa Çıkmış Efsane Yekda!",
+      "👑 Bugünün Unvanı: Canı Sıkılınca Bile Karizmasından Ödün Vermeyen Yekda!"
+    ];
 
-    function jump(e) {
-      if (e && e.target && e.target.tagName === "BUTTON") return;
-      if ((state === "PLAY" || state === "BOSS") && p.jmp < 2) {
-        p.vy = -14.5; p.jmp++;
-        for(let i=0;i<6;i++) pts.push({x:p.x,y:p.y+p.r,vx:(Math.random()-0.5)*5,vy:-Math.random()*3,l:18,col:"#fff"});
-      }
-    }
-    addEventListener("touchstart", jump, { passive: true });
-    addEventListener("mousedown", jump);
+    let escapeCount = 0;
 
-    function drawAvatar(img, x, y, r, col, txt) {
-      ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = "#1e293b"; ctx.fill(); ctx.clip();
-      if (img.complete && img.naturalWidth > 0) ctx.drawImage(img, x - r, y - r, r * 2, r * 2);
-      else { ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center"; ctx.fillText(txt, x, y + 4); }
-      ctx.restore(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.lineWidth = 4; ctx.strokeStyle = col; ctx.stroke();
+    function animateAvatar() {
+      const pic = document.getElementById("yekda-pic");
+      pic.classList.remove("pop");
+      void pic.offsetWidth;
+      pic.classList.add("pop");
     }
 
-    function endGame(ico, tit, dsc) {
-      state = "END";
-      document.getElementById("m-ico").textContent = ico;
-      document.getElementById("m-tit").textContent = tit;
-      document.getElementById("m-dsc").textContent = dsc;
-      document.getElementById("modal").style.display = "flex";
+    function spawnConfetti() {
+      const emojis = ["🎉", "✨", "🫖", "🔥", "👑", "😂"];
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement("div");
+        el.className = "confetti";
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.left = Math.random() * 95 + "vw";
+        el.style.top = "-30px";
+        el.style.animationDuration = (Math.random() * 1.2 + 1.2) + "s";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2500);
+      }
     }
 
-    function reset() {
-      state = "PLAY"; dist = 0; tea = 0; frm = 0; p.y = gY - p.r; p.vy = 0; p.jmp = 0;
-      obs = []; coins = []; boss.on = false; boss.rY = 0;
-      document.getElementById("modal").style.display = "none";
-      document.getElementById("score").textContent = "🫖 ÇAY: 0";
+    function bosMuhabbet() {
+      animateAvatar();
+      const pick = muhabbetler[Math.floor(Math.random() * muhabbetler.length)];
+      document.getElementById("display-text").textContent = pick;
     }
 
-    function loop() {
-      frm++;
-      ctx.fillStyle = "#5c94fc"; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
-      clouds.forEach(cl => {
-        if (state !== "END") cl.x -= 1.2;
-        if (cl.x < -60) cl.x = W + 50;
-        ctx.beginPath(); ctx.arc(cl.x, cl.y, 22, 0, 7); ctx.arc(cl.x+20, cl.y-8, 25, 0, 7); ctx.arc(cl.x+40, cl.y, 20, 0, 7); ctx.fill();
-      });
-
-      ctx.fillStyle = "#c84c0c"; ctx.fillRect(0, gY, W, H - gY);
-      ctx.fillStyle = "#22c55e"; ctx.fillRect(0, gY, W, 16);
-
-      p.vy += 0.72; p.y += p.vy;
-      if (p.y >= gY - p.r) { p.y = gY - p.r; p.vy = 0; p.jmp = 0; }
-
-      if (state === "PLAY") {
-        if (frm % 10 === 0) {
-          dist++;
-          document.getElementById("dist").textContent = `🏁 HEDEF: ${Math.max(0, 100 - dist)}m`;
-          if (dist >= 100) { state = "BOSS"; boss.on = true; boss.x = W + 50; boss.y = gY - boss.r; }
-        }
-        if (frm % 85 === 0 && dist < 92) obs.push({ x: W + 30, y: gY - 22, e: ["🥯","♨️","🧾"][Math.floor(Math.random()*3)] });
-        if (frm % 55 === 0) coins.push({ x: W + 30, y: gY - 95 - Math.random() * 60 });
-      }
-
-      ctx.font = "28px sans-serif"; ctx.textAlign = "center";
-      for (let i = coins.length - 1; i >= 0; i--) {
-        let cn = coins[i]; if (state !== "END") cn.x -= spd;
-        ctx.fillText("🫖", cn.x, cn.y + 10);
-        if (Math.hypot(p.x - cn.x, p.y - cn.y) < p.r + 18) {
-          tea++; document.getElementById("score").textContent = `🫖 ÇAY: ${tea}`; coins.splice(i, 1); continue;
-        }
-        if (cn.x < -40) coins.splice(i, 1);
-      }
-
-      for (let i = obs.length - 1; i >= 0; i--) {
-        let o = obs[i]; if (state !== "END") o.x -= spd;
-        ctx.fillText(o.e, o.x, o.y + 10);
-        if (state === "PLAY" && Math.hypot(p.x - o.x, p.y - o.y) < p.r + 12) {
-          endGame("🥯😵", "BAYAT SİMİTE TAKILDIN!", "Has Simit Çay Evi'ne ulaşamadan engellere takıldın. Hadi bir daha!");
-        }
-        if (o.x < -40) obs.splice(i, 1);
-      }
-
-      if (boss.on) {
-        if (state === "BOSS") {
-          if (boss.x > W - 90) boss.x -= 3.5;
-          else boss.y = (gY - boss.r) - Math.abs(Math.sin(frm * 0.08)) * 35;
-          if (Math.hypot(p.x - boss.x, p.y - boss.y) < p.r + boss.r) { state = "ROCKET"; p.vy = -10; }
-        }
-        if (state === "ROCKET") {
-          boss.rY -= 8.5;
-          for(let i=0;i<4;i++) pts.push({x:boss.x+(Math.random()-0.5)*14,y:boss.y+boss.rY+boss.r,vx:(Math.random()-0.5)*3,vy:Math.random()*5+2,l:22,col:"#f97316"});
-          ctx.font = "54px sans-serif"; ctx.fillText("🚀", boss.x, boss.y + boss.rY + boss.r + 25);
-          if (boss.y + boss.rY < -100) endGame("🏆🚀", "KAZANDIN YEKDA!", `Tam ${tea} çay toplayıp Has Simit Çay Evi'ni rokete bağlayarak uzaya fırlattın!`);
-        }
-        drawAvatar(img2, boss.x, boss.y + boss.rY, boss.r, "#ef4444", "HAS SİMİT");
-      }
-
-      drawAvatar(img1, p.x, p.y, p.r, "#fde047", "YEKDA");
-      if (state === "PLAY" && dist < 12) { ctx.fillStyle = "rgba(0,0,0,0.65)"; ctx.font = "bold 15px sans-serif"; ctx.fillText("👆 Zıplamak için dokun! (Çift zıplama var)", W/2, H/2 - 30); }
-
-      for (let i = pts.length - 1; i >= 0; i--) {
-        let pt = pts[i]; pt.x += pt.vx; pt.y += pt.vy; pt.l--;
-        ctx.fillStyle = pt.col; ctx.beginPath(); ctx.arc(pt.x, pt.y, 4, 0, 7); ctx.fill();
-        if (pt.l <= 0) pts.splice(i, 1);
-      }
-      requestAnimationFrame(loop);
+    function yekdaUnvan() {
+      animateAvatar();
+      spawnConfetti();
+      const pick = unvanlar[Math.floor(Math.random() * unvanlar.length)];
+      document.getElementById("display-text").textContent = pick;
     }
-    loop();
+
+    function kacanButon() {
+      const btn = document.getElementById("run-btn");
+      const text = document.getElementById("display-text");
+      escapeCount++;
+
+      if (escapeCount < 5) {
+        const randomX = (Math.random() - 0.5) * 140;
+        const randomY = (Math.random() - 0.5) * 90;
+        btn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+        const bahaneler = [
+          "Hop! Çok yavaşsın, bir daha dene 😜",
+          "Az daha yakalıyordun, kaçtım! 🏃‍♂️",
+          "Ödül o kadar kolay değil Yekda! 😂",
+          "Son bir hamle daha, yakalayacaksın! 🔥"
+        ];
+        text.textContent = bahaneler[escapeCount - 1];
+      } else {
+        btn.style.transform = "translate(0, 0)";
+        btn.textContent = "🎉 Ödül Kazanıldı!";
+        animateAvatar();
+        spawnConfetti();
+        text.textContent = "🎊 TEBRİKLER YEKDA! Benden 1 adet sıcak çay + sınırsız boş muhabbet hakkı kazandın! Ekran görüntüsü alıp atmayı unutma 😄";
+        escapeCount = 0;
+      }
+    }
   </script>
 </body>
 </html>
